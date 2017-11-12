@@ -138,20 +138,80 @@ IPVSに実装されているはL4スイッチ相当の機能
 転送レートなどの統計情報を表示することもできます。
 <tabel>
 <tr>
-<td>
-</td>
+<td>sh(source hashing)</td>
+<td>送信元のIPアドレスからハッシュ値を計算して分散先のリアルサーバーを選択する。</td>
 </tr>
 <tr>
-<td>
-</td>
+<td>dh(destination hashing)</td>
+<td>宛先のIPアドレスからハッシュ値を計算して分散先のリアルサーバーを選択する。</td>
 </tr>
 <tr>
-<td>
-</td>
+<td>lblc(locality-based least-connection)</td>
+<td>コネクション数が閾値を超えるまでは同じサーバーを選択する。超えたら別のサーバーを選択する。</td>
+</tr>
+<tr>
+<td>lblcr(locality-based least-connection with replication)</td>
+<td>全てのサーバーのコネクション数が閾値を超えている場合はコネクション数が一番少ないサーバーが選択される。</td>
 </tr>
 </tabel>
 
-#### 
+#### keepalived
+C言語で書かれている。
+/etc/keepalived/keepalived.conf
+サポートされている機能
+<table>
+<tr>
+<td>HTTP_GET</td>
+<td>HTTPでGETリクエストを発行してい応答を確認する</td>
+</tr>
+<tr>
+<td>SSL_GET</td>
+<td>HTTPSでGETリクエストを発行してい応答を確認する</td>
+</tr>
+<tr>
+<td>TCP_CHECK</td>
+<td>TCPで接続できるかどうかを確認する</td>
+</tr>
+<tr>
+<td>SMTP_CHECK</td>
+<td>SMTPでHELOコマンドを発行して応答を確認する</td>
+</tr>
+<tr>
+<td>MISC_CHECK</td>
+<td>外部コマンドを実行して終了コードを確認する</td>
+</tr>
+</table>
+
+### ロードバランサの構築
+#### ロードバランサ側
+<ul>
+<li>スケジューリングアルゴリズム rr</li>
+<li>ヘルスチェック種類 HTTP_GET</li>
+<li>ヘルスチェックページ</li>
+<li>ヘルスチェックの成功条件 ステータスコードが200で返ってくる</li>
+<li>ヘルスチェックのタイムアウト 5秒</li>
+</ul>
+
+#### Webサーバー側
+<ul>
+<li>デフォルトゲートウェイをロードバランサのIPアドレスに設定する</li>
+<li>ヘルスチェックページを設置する</li>
+<li>動作確認用のページを設置する</li>
+</ul>
+
+### NAT構成とDSR構成
+client -> NAT -> リアルサーバー
+client <- NAT <- リアルサーバー
+
+client -> DSR -> リアルサーバー
+client <-------- リアルサーバー
+
+ロードバランサがボトルネックになることが心配だったり、高トラフィックに耐える負荷分散環境が必要な場合は、DSR構成がおすすめ。
+
+仮想サーバーを使う場合、
+<ul>
+</ul>
+
 
 
 # ワンランク上のサーバ/インフラの構築
